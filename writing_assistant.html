@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Writing Assistant</title>
+<style>
+body { font-family: Arial, sans-serif; background-color: #f5f7fa; margin: 0; padding: 0; }
+header { background-color: #003049; color: white; padding: 20px; font-size: 26px; text-align: center; }
+section { background-color: white; margin: 20px; padding: 20px; border-radius: 8px; }
+textarea { width: 100%; padding: 10px; }
+button { margin-top: 10px; padding: 10px 20px; background-color: #0077b6; color: white; border: none; border-radius: 5px; cursor: pointer; }
+button:hover { background-color: #0096c7; }
+.feedback-error { color: red; }
+.feedback-correct { color: green; }
+</style>
+</head>
+<body>
+
+<header>
+  Interactive English Writing Assistant
+</header>
+
+<section>
+  <h2>Instructions</h2>
+  <p>
+    Choose a type of writing, then write your paragraph below.  
+    The system will check your paragraph and give feedback.
+  </p>
+  <label for="writingType">Select Writing Type:</label>
+  <select id="writingType">
+    <option value="paragraph">Paragraph about yourself</option>
+    <option value="daily">Daily Routine</option>
+    <option value="email">Email to a friend</option>
+    <option value="shortStory">Short Story</option>
+    <option value="opinion">Opinion Paragraph</option>
+  </select>
+</section>
+
+<section>
+  <textarea id="studentText" rows="6" cols="60" placeholder="Write your paragraph here..."></textarea><br>
+  <button onclick="checkWriting()">Submit</button>
+  <button onclick="saveFeedback()">Save Paragraph & Feedback</button>
+  <p id="feedback"></p>
+  <p id="scoreDisplay">Score: 0</p>
+</section>
+
+<script>
+let score = 0;
+
+function checkWriting() {
+  let text = document.getElementById("studentText").value.trim();
+  let feedback = [];
+
+  if(text.length < 50) feedback.push("<span class='feedback-error'>Your paragraph is too short. Try writing more sentences.</span>");
+  if(text[0] === text[0].toLowerCase()) feedback.push("<span class='feedback-error'>Start the paragraph with a capital letter.</span>");
+  if(text.includes(" i ")) feedback.push("<span class='feedback-error'>The pronoun 'I' should be capitalized.</span>");
+  if(text.match(/\bI is\b/i)) feedback.push("<span class='feedback-error'>Grammar tip: Use 'I am' instead of 'I is'.</span>");
+  if(text.match(/\bHe go\b|\bShe go\b|\bIt go\b/i)) feedback.push("<span class='feedback-error'>Grammar tip: Use 'goes' with he/she/it.</span>");
+  if(text.includes("very good")) feedback.push("<span class='feedback-correct'>Tip: Use 'excellent' instead of 'very good'.</span>");
+
+  if(feedback.length === 0) {
+    feedback.push("<span class='feedback-correct'>Good job! Your paragraph looks well-written.</span>");
+    score += 1;
+  }
+
+  document.getElementById("feedback").innerHTML = feedback.join("<br>");
+  document.getElementById("scoreDisplay").innerText = "Score: " + score;
+}
+
+function saveFeedback() {
+  let text = document.getElementById("studentText").value;
+  let feedback = document.getElementById("feedback").innerText;
+  let blob = new Blob([`Paragraph:\n${text}\n\nFeedback:\n${feedback}`], { type: 'text/plain' });
+  let link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "writing_feedback.txt";
+  link.click();
+}
+</script>
+
+</body>
+</html>
